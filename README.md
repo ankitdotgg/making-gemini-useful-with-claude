@@ -2,14 +2,21 @@
 
 Use Google's Gemini (1M token context, free) directly from the Claude desktop app or Claude Code CLI. Claude orchestrates, Gemini does the heavy lifting. You save Claude usage.
 
-```
-You → Claude (orchestrator, cheap model)
-       → MCP bridge (Python script on your machine)
-         → Gemini CLI (your Google account — free)
-           → Response flows back to Claude
-```
-
 **Setup time:** ~15 minutes. **Recurring cost:** $0.
+
+## How It Works
+
+```mermaid
+flowchart LR
+    User -->|prompt| Claude[Claude Desktop]
+    Claude -->|MCP tool call| Bridge[MCP Bridge · Python]
+    Bridge -->|subprocess| GeminiCLI[Gemini CLI]
+    GeminiCLI -->|OAuth| GoogleAI[Google AI]
+    GoogleAI -->|JSON| GeminiCLI
+    GeminiCLI -->|parsed| Bridge
+    Bridge -->|result| Claude
+    Claude -->|displays| User
+```
 
 ---
 
@@ -22,6 +29,24 @@ Claude's context window caps at ~200k tokens. When you need to analyze a large c
 Gemini has a **1M+ token context window** and is **free** via the Gemini CLI with a personal Google account. This repo provides a tiny MCP bridge (~200 lines of Python) that lets Claude delegate heavy tasks to Gemini.
 
 ### The token math
+
+```mermaid
+flowchart TD
+    subgraph Without_Bridge [Without Bridge]
+        A1[User] --> A2[Claude reads 500k tokens]
+        A2 --> A3[Claude processes]
+        A3 --> A4[Result]
+        A5>500,000+ Claude tokens consumed] -.-> A4
+    end
+
+    subgraph With_Bridge [With Bridge]
+        B1[User] --> B2[Claude sends 50-token instruction]
+        B2 --> B3[Gemini reads 500k in own context · FREE]
+        B3 --> B4[200-token summary]
+        B4 --> B5[Claude displays]
+        B6>~250 Claude tokens · 2000x savings] -.-> B5
+    end
+```
 
 | Scenario | Claude tokens consumed |
 |---|---|
@@ -137,6 +162,24 @@ If you see Gemini's response — you're done.
 
 Claude sends ~50 tokens. Gemini reads the entire project in its 1M window. You get a compact answer.
 
+```mermaid
+sequenceDiagram
+    participant User
+    participant Claude
+    participant Bridge as MCP Bridge
+    participant Gemini
+
+    User->>Claude: Analyze my project at ~/project
+    Claude->>Bridge: gemini_prompt(working_directory='~/project')
+    Note over Claude: Claude sends PATH only (~50 tokens).<br/>Never reads file content.
+    Bridge->>Gemini: gemini -p 'analyze' --cwd ~/project
+    Note over Gemini: Reads files in own 1M context (free)
+    Gemini-->>Bridge: Compact summary
+    Bridge-->>Claude: Result + token stats
+    Claude-->>User: Formatted answer
+    Note over User,Claude: Claude spent ~250 tokens total
+```
+
 ### Multi-model workflows
 
 > "Use Gemini to research Next.js vs Remix, then give me your own opinion."
@@ -164,6 +207,23 @@ Then use: `/gemini Summarize the README at ~/my-project`
 ---
 
 ## Models
+
+```mermaid
+flowchart TD
+    Start[What's your task?] --> Complex{Complex reasoning?}
+    Complex -->|Yes| Pro[pro · Deep analysis, code review, architecture]
+    Complex -->|No| Speed{Need speed?}
+    Speed -->|Not really| Flash[flash · Summaries, research, explanations]
+    Speed -->|Yes| Lite{Simple fact?}
+    Lite -->|Yes| FlashLite[flash-lite · Quick lookups, bulk tasks]
+    Lite -->|No| Flash
+    Start -->|unsure| Auto[auto · Let Gemini decide]
+
+    style Pro fill:#f9d0c4,stroke:#333,stroke-width:2px
+    style Flash fill:#fce4b2,stroke:#333,stroke-width:2px
+    style FlashLite fill:#d4e1f9,stroke:#333,stroke-width:2px
+    style Auto fill:#e0f7fa,stroke:#333,stroke-width:2px
+```
 
 | Alias | Speed | Best for |
 |---|---|---|
