@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "gemini": {
+      "command": "python3",
+      "args": ["/Users/YOUR_USERNAME/gemini-mcp/server.py"],
+      "env": {}
+    }
+  }
+}

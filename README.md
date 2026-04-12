@@ -1,5 +1,9 @@
 # Making Gemini Useful with Claude
 
+<p align="center">
+  <img src="assets/banner.svg" alt="Making Gemini Useful with Claude — MCP Bridge" width="100%"/>
+</p>
+
 Use Google's Gemini (1M token context, free) directly from the Claude desktop app or Claude Code CLI. Claude orchestrates, Gemini does the heavy lifting. You save Claude usage.
 
 **Setup time:** ~15 minutes. **Recurring cost:** $0.
@@ -7,71 +11,68 @@ Use Google's Gemini (1M token context, free) directly from the Claude desktop ap
 ## How It Works
 
 ```mermaid
-flowchart LR
-    User -->|prompt| Claude[Claude Desktop]
-    Claude -->|MCP tool call| Bridge[MCP Bridge · Python]
-    Bridge -->|subprocess| GeminiCLI[Gemini CLI]
-    GeminiCLI -->|OAuth| GoogleAI[Google AI]
-    GoogleAI -->|JSON| GeminiCLI
-    GeminiCLI -->|parsed| Bridge
-    Bridge -->|result| Claude
-    Claude -->|displays| User
+flowchart TD
+    U["👤 You"]
+    C["🟠 Claude (orchestrator)"]
+    M["🔌 MCP Bridge (Python)"]
+    G["💎 Gemini CLI"]
+    A["☁️ Google AI (free)"]
+
+    U -- "prompt" --> C
+    C -- "tool call" --> M
+    M -- "subprocess" --> G
+    G -- "OAuth" --> A
+
+    A -. "response" .-> G
+    G -. "result" .-> M
+    M -. "answer" .-> C
+    C -. "response" .-> U
 ```
 
 ---
 
-## The Problem
-
-Claude's context window caps at ~200k tokens. When you need to analyze a large codebase, summarize a 100-page document, or research a topic across many files, Claude has to read all that content — which eats through your usage limits fast.
-
-## The Solution
-
-Gemini has a **1M+ token context window** and is **free** via the Gemini CLI with a personal Google account. This repo provides a tiny MCP bridge (~200 lines of Python) that lets Claude delegate heavy tasks to Gemini.
-
-### The token math
+## Why It Matters
 
 ```mermaid
 flowchart TD
-    subgraph Without_Bridge [Without Bridge]
-        A1[User] --> A2[Claude reads 500k tokens]
-        A2 --> A3[Claude processes]
-        A3 --> A4[Result]
-        A5>500,000+ Claude tokens consumed] -.-> A4
+    subgraph WITHOUT [WITHOUT]
+        direction TD
+        A["Upload 500k tokens to Claude"]
+        B["Claude processes everything"]
+        C["Result"]
+        N1>500,000+ Claude tokens burned]
+
+        A --> B
+        B --> C
+        C -.-> N1
     end
 
-    subgraph With_Bridge [With Bridge]
-        B1[User] --> B2[Claude sends 50-token instruction]
-        B2 --> B3[Gemini reads 500k in own context · FREE]
-        B3 --> B4[200-token summary]
-        B4 --> B5[Claude displays]
-        B6>~250 Claude tokens · 2000x savings] -.-> B5
+    subgraph WITH_BRIDGE [WITH BRIDGE]
+        direction TD
+        D["Send 50-token instruction"]
+        E["Gemini reads 500k FREE"]
+        F["Returns 200-token summary"]
+        G["Claude displays"]
+        N2>~250 Claude tokens · 2000x savings]
+
+        D --> E
+        E --> F
+        F --> G
+        G -.-> N2
     end
-```
 
-| Scenario | Claude tokens consumed |
-|---|---|
-| Without bridge — Claude reads 500k tokens of files | ~500,000+ |
-| With bridge — Claude sends instruction, Gemini reads files | ~250 |
+    style WITHOUT fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#c62828
+    style WITH_BRIDGE fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#2e7d32
 
-**~2000x reduction** in Claude usage for the same output.
+    classDef redNode fill:#ffcdd2,stroke:#b71c1c,color:#000000
+    classDef greenNode fill:#c8e6c9,stroke:#1b5e20,color:#000000
+    classDef redNote fill:#b71c1c,color:#ffffff,stroke:none
+    classDef greenNote fill:#1b5e20,color:#ffffff,stroke:none
 
-### How file delegation works
-
-Claude never reads your large files. It passes file **paths** to Gemini, and Gemini reads them inside its own 1M token window:
-
-```
-# Claude sends this (~50 tokens):
-gemini_prompt(
-  prompt="List the 5 most complex files as a table.",
-  working_directory="/path/to/my/project",
-  model="pro"
-)
-
-# Gemini reads the whole project in its own context (free)
-# Returns a 5-row table (~200 tokens)
-# Claude displays it to you
-
-# Total Claude spend: ~250 tokens instead of ~500,000
+    class A,B,C redNode
+    class D,E,F,G greenNode
+    class N1 redNote
+    class N2 greenNote
 ```
 
 ---
@@ -162,22 +163,17 @@ If you see Gemini's response — you're done.
 
 Claude sends ~50 tokens. Gemini reads the entire project in its 1M window. You get a compact answer.
 
-```mermaid
-sequenceDiagram
-    participant User
-    participant Claude
-    participant Bridge as MCP Bridge
-    participant Gemini
+```
+# What Claude actually sends (~50 tokens):
+gemini_prompt(
+  prompt="List the 5 most complex files as a table.",
+  working_directory="/path/to/my/project",
+  model="pro"
+)
 
-    User->>Claude: Analyze my project at ~/project
-    Claude->>Bridge: gemini_prompt(working_directory='~/project')
-    Note over Claude: Claude sends PATH only (~50 tokens).<br/>Never reads file content.
-    Bridge->>Gemini: gemini -p 'analyze' --cwd ~/project
-    Note over Gemini: Reads files in own 1M context (free)
-    Gemini-->>Bridge: Compact summary
-    Bridge-->>Claude: Result + token stats
-    Claude-->>User: Formatted answer
-    Note over User,Claude: Claude spent ~250 tokens total
+# Gemini reads the whole project in its own 1M context (free)
+# Returns a 5-row table (~200 tokens)
+# Total Claude spend: ~250 tokens instead of ~500,000
 ```
 
 ### Multi-model workflows
@@ -186,44 +182,9 @@ sequenceDiagram
 
 Gemini does the heavy research (free). Claude synthesizes and adds judgment (cheap).
 
-### Claude Code slash command (optional)
-
-Create `~/.claude/commands/gemini.md`:
-
-```markdown
-Delegate a task to Gemini using the gemini_prompt MCP tool.
-
-## Instructions
-1. Parse the user's request from $ARGUMENTS.
-2. Pick model: flash (default), pro (complex), flash-lite (simple).
-3. If files involved: set working_directory, pass paths via files parameter.
-   NEVER read file content yourself — pass PATHS to Gemini.
-4. Call gemini_prompt with appropriate parameters.
-5. Present Gemini's response.
-```
-
-Then use: `/gemini Summarize the README at ~/my-project`
-
 ---
 
 ## Models
-
-```mermaid
-flowchart TD
-    Start[What's your task?] --> Complex{Complex reasoning?}
-    Complex -->|Yes| Pro[pro · Deep analysis, code review, architecture]
-    Complex -->|No| Speed{Need speed?}
-    Speed -->|Not really| Flash[flash · Summaries, research, explanations]
-    Speed -->|Yes| Lite{Simple fact?}
-    Lite -->|Yes| FlashLite[flash-lite · Quick lookups, bulk tasks]
-    Lite -->|No| Flash
-    Start -->|unsure| Auto[auto · Let Gemini decide]
-
-    style Pro fill:#f9d0c4,stroke:#333,stroke-width:2px
-    style Flash fill:#fce4b2,stroke:#333,stroke-width:2px
-    style FlashLite fill:#d4e1f9,stroke:#333,stroke-width:2px
-    style Auto fill:#e0f7fa,stroke:#333,stroke-width:2px
-```
 
 | Alias | Speed | Best for |
 |---|---|---|
@@ -232,7 +193,7 @@ flowchart TD
 | `flash` | Fast | Summaries, research, explanations |
 | `flash-lite` | Fastest | Quick facts, simple lookups |
 
-Aliases auto-resolve to Google's current best models. When Google ships new versions, your setup picks them up automatically — no code changes needed.
+Aliases auto-resolve to Google's current best models. No updates needed when Google ships new versions.
 
 ---
 
@@ -242,8 +203,6 @@ Aliases auto-resolve to Google's current best models. When Google ships new vers
 |---|---|---|---|
 | Free (personal Google account) | 1,000 | Flash only | $0 |
 | Google AI Pro | 1,500 | Pro + Flash | $20/mo |
-
-One user prompt may consume multiple API calls internally. In practice, expect several hundred useful prompts per day.
 
 ---
 
@@ -292,12 +251,12 @@ Edit `server.py`, change `TIMEOUT_SECONDS = 300` to a higher value (e.g. `600`).
 
 ---
 
-## How It Works
+## How It Works (Technical)
 
 The MCP server (`server.py`) is a standard [FastMCP](https://gofastmcp.com) tool server that:
 
 1. Receives JSON-RPC `tools/call` requests from Claude via stdio
-2. Wraps every prompt with an orchestration preamble (instructs Gemini to return terse, structured data — no "Here is..." filler)
+2. Wraps every prompt with an orchestration preamble (terse, structured responses)
 3. Spawns `gemini` as a subprocess with `-p` (headless), `-m` (model), `--output-format json`
 4. Prepends `/opt/homebrew/bin` to subprocess PATH (fixes Node version issues on macOS GUI apps)
 5. Parses Gemini's JSON response, extracts the answer and token stats
@@ -307,23 +266,44 @@ No external services. No API keys. No cloud dependencies beyond your existing Go
 
 ---
 
-## Files
+## Claude Code Slash Commands (Optional)
+
+This repo includes 5 ready-to-use commands. Copy the `commands/` folder to your Claude config:
+
+```bash
+cp commands/*.md ~/.claude/commands/
+```
+
+| Command | What it does |
+|---|---|
+| `/gemini <task>` | General delegation — Gemini handles whatever you ask |
+| `/gemini-review <path>` | Deep code review (security, performance, quality) via Gemini Pro |
+| `/gemini-research <topic>` | Gemini researches, then Claude adds its own take |
+| `/gemini-summarize <path>` | Summarize a file or entire folder |
+| `/gemini-explain <path>` | Explain a codebase to a newcomer (onboarding) |
+
+See [`examples/usage.md`](examples/usage.md) for real-world usage patterns.
+
+---
+
+## Repo Structure
 
 ```
-server.py          ← The MCP bridge (~200 lines of Python)
-README.md          ← This file
-LICENSE            ← MIT
-```
-
-After setup, these files live on your machine:
-
-```
-~/gemini-mcp/server.py                              ← The bridge
-~/Library/Application Support/Claude/                ← Claude's config
-  └── claude_desktop_config.json                     ← Points to server.py
-~/.gemini/                                           ← Gemini CLI data
-  ├── google_accounts.json                           ← Your Google auth
-  └── settings.json                                  ← Gemini settings
+making-gemini-useful-with-claude/
+├── server.py              ← The MCP bridge (~200 lines)
+├── commands/              ← Claude Code slash commands (copy to ~/.claude/commands/)
+│   ├── gemini.md          ← /gemini — general delegation
+│   ├── gemini-review.md   ← /gemini-review — deep code review
+│   ├── gemini-research.md ← /gemini-research — research + synthesis
+│   ├── gemini-summarize.md← /gemini-summarize — file/folder summary
+│   └── gemini-explain.md  ← /gemini-explain — codebase onboarding
+├── examples/
+│   ├── claude-desktop-config.json  ← Sample config
+│   └── usage.md                    ← Real-world usage patterns
+├── assets/
+│   └── banner.svg         ← Repo banner
+├── LICENSE                ← MIT
+└── README.md              ← This file
 ```
 
 ---

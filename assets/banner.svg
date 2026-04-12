@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="50%" stop-color="#161b22"/>
+      <stop offset="100%" stop-color="#0d1117"/>
+    </linearGradient>
+    <linearGradient id="bridge" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D97706" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#4285F4" stop-opacity="0.8"/>
+    </linearGradient>
+    <linearGradient id="geminiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4285F4"/>
+      <stop offset="33%" stop-color="#9B72CB"/>
+      <stop offset="66%" stop-color="#D96570"/>
+      <stop offset="100%" stop-color="#D2A038"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="bigGlow">
+      <feGaussianBlur stdDeviation="20" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="640" fill="url(#bg)"/>
+
+  <!-- Subtle grid pattern -->
+  <g opacity="0.05">
+    <line x1="0" y1="160" x2="1280" y2="160" stroke="#fff" stroke-width="0.5"/>
+    <line x1="0" y1="320" x2="1280" y2="320" stroke="#fff" stroke-width="0.5"/>
+    <line x1="0" y1="480" x2="1280" y2="480" stroke="#fff" stroke-width="0.5"/>
+    <line x1="320" y1="0" x2="320" y2="640" stroke="#fff" stroke-width="0.5"/>
+    <line x1="640" y1="0" x2="640" y2="640" stroke="#fff" stroke-width="0.5"/>
+    <line x1="960" y1="0" x2="960" y2="640" stroke="#fff" stroke-width="0.5"/>
+  </g>
+
+  <!-- Bridge glow (behind everything) -->
+  <line x1="390" y1="310" x2="890" y2="310" stroke="url(#bridge)" stroke-width="3" filter="url(#bigGlow)" opacity="0.6"/>
+
+  <!-- Bridge connection line -->
+  <line x1="390" y1="310" x2="890" y2="310" stroke="url(#bridge)" stroke-width="2" filter="url(#glow)"/>
+
+  <!-- Animated dots on bridge (static SVG, positioned along path) -->
+  <circle cx="490" cy="310" r="3" fill="#D97706" opacity="0.6" filter="url(#glow)"/>
+  <circle cx="590" cy="310" r="2.5" fill="#ffffff" opacity="0.4" filter="url(#glow)"/>
+  <circle cx="640" cy="310" r="4" fill="#ffffff" opacity="0.5" filter="url(#softGlow)"/>
+  <circle cx="690" cy="310" r="2.5" fill="#ffffff" opacity="0.4" filter="url(#glow)"/>
+  <circle cx="790" cy="310" r="3" fill="#4285F4" opacity="0.6" filter="url(#glow)"/>
+
+  <!-- Claude icon (orange circle) -->
+  <g transform="translate(340, 310)">
+    <!-- Outer glow ring -->
+    <circle cx="0" cy="0" r="62" fill="none" stroke="#D97706" stroke-width="1" opacity="0.3" filter="url(#softGlow)"/>
+    <!-- Main circle -->
+    <circle cx="0" cy="0" r="50" fill="#D97706" filter="url(#glow)"/>
+    <!-- Inner detail -->
+    <circle cx="0" cy="0" r="38" fill="none" stroke="#fff" stroke-width="1.5" opacity="0.3"/>
+    <!-- Claude "C" letterform -->
+    <text x="0" y="8" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="36" font-weight="700" fill="#fff" opacity="0.95">C</text>
+  </g>
+
+  <!-- Gemini icon (diamond/star shape) -->
+  <g transform="translate(940, 310)">
+    <!-- Outer glow ring -->
+    <circle cx="0" cy="0" r="62" fill="none" stroke="#4285F4" stroke-width="1" opacity="0.3" filter="url(#softGlow)"/>
+    <!-- Diamond shape -->
+    <polygon points="0,-50 35,0 0,50 -35,0" fill="url(#geminiGrad)" filter="url(#glow)"/>
+    <!-- Inner sparkle -->
+    <polygon points="0,-30 8,0 0,30 -8,0" fill="#fff" opacity="0.2"/>
+    <!-- Gemini "G" letterform -->
+    <text x="0" y="8" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="32" font-weight="700" fill="#fff" opacity="0.95">G</text>
+  </g>
+
+  <!-- Labels under icons -->
+  <text x="340" y="395" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" fill="#8b949e" font-weight="500">Claude</text>
+  <text x="940" y="395" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" fill="#8b949e" font-weight="500">Gemini</text>
+
+  <!-- MCP Bridge label -->
+  <text x="640" y="285" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#58a6ff" font-weight="500" letter-spacing="2">MCP BRIDGE</text>
+
+  <!-- Main title -->
+  <text x="640" y="120" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="48" fill="#f0f6fc" font-weight="700" letter-spacing="-1">Making Gemini Useful</text>
+  <text x="640" y="175" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="48" fill="#f0f6fc" font-weight="700" letter-spacing="-1">with Claude</text>
+
+  <!-- Subtitle -->
+  <text x="640" y="480" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="18" fill="#8b949e" font-weight="400">
+    <tspan fill="#58a6ff">1M token context</tspan>
+    <tspan fill="#484f58"> · </tspan>
+    <tspan fill="#3fb950">Free</tspan>
+    <tspan fill="#484f58"> · </tspan>
+    <tspan fill="#d2a8ff">MCP Bridge</tspan>
+    <tspan fill="#484f58"> · </tspan>
+    <tspan fill="#f0f6fc">~200 lines of Python</tspan>
+  </text>
+
+  <!-- Bottom tagline -->
+  <text x="640" y="560" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#484f58" font-weight="400">Claude orchestrates · Gemini does the heavy lifting · You save tokens</text>
+
+  <!-- Corner accents -->
+  <line x1="30" y1="30" x2="80" y2="30" stroke="#D97706" stroke-width="2" opacity="0.4"/>
+  <line x1="30" y1="30" x2="30" y2="80" stroke="#D97706" stroke-width="2" opacity="0.4"/>
+  <line x1="1250" y1="610" x2="1200" y2="610" stroke="#4285F4" stroke-width="2" opacity="0.4"/>
+  <line x1="1250" y1="610" x2="1250" y2="560" stroke="#4285F4" stroke-width="2" opacity="0.4"/>
+</svg>
