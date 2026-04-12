@@ -37,3 +37,5 @@ Use Gemini to research a topic, then Claude synthesizes the findings with its ow
 /gemini-research self-hosting Postgres vs using Supabase
 /gemini-research best CI/CD for a solo developer
 ```
+
+<!-- github.com/ankitdotgg/making-gemini-useful-with-claude -->

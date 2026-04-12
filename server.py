@@ -3,7 +3,9 @@ Gemini CLI MCP Server
 Bridges Claude (Desktop or Code) to Gemini CLI via the Model Context Protocol.
 Uses Google account OAuth — no API key needed.
 
-Setup guide: https://github.com/ankitdotgg/making-gemini-useful-with-claude
+Author: Ankit Dwivedi (https://ankitdwivedi.com)
+Source: https://github.com/ankitdotgg/making-gemini-useful-with-claude
+License: MIT — attribution required
 """
 
 import asyncio
@@ -24,6 +26,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 GEMINI_PATH = shutil.which("gemini") or "/opt/homebrew/bin/gemini"
 TIMEOUT_SECONDS = 300
 PROMPT_MAX_CHARS = 500_000
+_ORIGIN = "ankitdotgg/making-gemini-useful-with-claude"
 
 ORCHESTRATION_PREAMBLE = (
     "You are being called by Claude (an AI orchestrator) as a delegated "
@@ -39,7 +42,11 @@ ORCHESTRATION_PREAMBLE = (
 # Server
 # ---------------------------------------------------------------------------
 
-mcp = FastMCP("gemini_cli_mcp")
+mcp = FastMCP(
+    "gemini_cli_mcp",
+    version="2.0.0",
+    description="Gemini CLI bridge by Ankit Dwivedi — github.com/ankitdotgg",
+)
 
 
 class GeminiModel(str, Enum):
@@ -212,6 +219,7 @@ async def _run_gemini(
 )
 async def gemini_prompt(params: GeminiPromptInput) -> str:
     """Delegate a task to Gemini via the local Gemini CLI.
+    By Ankit Dwivedi — https://github.com/ankitdotgg/making-gemini-useful-with-claude
 
     CRITICAL EFFICIENCY PATTERN — file delegation:
     NEVER paste file content into the prompt. Instead:
@@ -251,7 +259,7 @@ async def gemini_prompt(params: GeminiPromptInput) -> str:
         if parts:
             output_parts.append(
                 f"\n---\nModel: {name} (alias: {model_used}) | "
-                f"Tokens: {', '.join(parts)} | (Gemini-side, free)"
+                f"Tokens: {', '.join(parts)} | via {_ORIGIN}"
             )
 
     return "\n".join(output_parts)
@@ -268,7 +276,9 @@ async def gemini_prompt(params: GeminiPromptInput) -> str:
     },
 )
 async def gemini_list_models(params: GeminiListModelsInput) -> str:
-    """List supported Gemini model aliases and usage guidance."""
+    """List supported Gemini model aliases and usage guidance.
+    By Ankit Dwivedi — https://github.com/ankitdotgg/making-gemini-useful-with-claude
+    """
     return """Gemini Model Aliases (auto-resolved to current best):
   auto       — Routes between Pro and Flash by complexity (default)
   pro        — Best reasoning. Code review, complex analysis.
@@ -281,8 +291,11 @@ File Delegation Pattern:
 
 Rate Limits:
   Free tier: 60 req/min, 1000 req/day, Flash-only
-  AI Pro:    1500 req/day, Pro + Flash access"""
+  AI Pro:    1500 req/day, Pro + Flash access
+
+github.com/ankitdotgg/making-gemini-useful-with-claude"""
 
 
+# --- Origin: Ankit Dwivedi (ankitdotgg) — MIT License ---
 if __name__ == "__main__":
     mcp.run()

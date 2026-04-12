@@ -41,3 +41,5 @@ Use Gemini to explain a codebase or folder to someone new. Great for onboarding.
 /gemini-explain ~/my-project
 /gemini-explain ~/Desktop/open-source-repo
 ```
+
+<!-- github.com/ankitdotgg/making-gemini-useful-with-claude -->

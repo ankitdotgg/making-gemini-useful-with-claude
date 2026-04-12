@@ -1,3 +1,4 @@
+<!-- github.com/ankitdotgg/making-gemini-useful-with-claude -->
 # Usage Examples
 
 Real-world examples showing how to use the Gemini bridge effectively.

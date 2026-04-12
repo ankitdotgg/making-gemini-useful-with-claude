@@ -30,3 +30,5 @@ Delegate a task to Gemini using the gemini_prompt MCP tool.
 /gemini Review ~/src for security issues
 /gemini What is UASP support on SSD enclosures
 ```
+
+<!-- github.com/ankitdotgg/making-gemini-useful-with-claude -->

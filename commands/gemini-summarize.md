@@ -38,3 +38,5 @@ Use Gemini to summarize a file or folder of files. Gemini reads them in its 1M c
 /gemini-summarize ~/Desktop/project-docs
 /gemini-summarize ~/my-repo/src
 ```
+
+<!-- github.com/ankitdotgg/making-gemini-useful-with-claude -->

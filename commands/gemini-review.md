@@ -32,3 +32,5 @@ Use Gemini Pro to do a deep code review. Delegates the heavy reading to Gemini's
 /gemini-review ~/my-project/src
 /gemini-review ~/Desktop/app/server
 ```
+
+<!-- github.com/ankitdotgg/making-gemini-useful-with-claude -->

@@ -1,3 +1,6 @@
+<!-- Making Gemini Useful with Claude — by Ankit Dwivedi (github.com/ankitdotgg) -->
+<!-- Source: https://github.com/ankitdotgg/making-gemini-useful-with-claude -->
+
 # Making Gemini Useful with Claude
 
 <p align="center">
@@ -326,3 +329,7 @@ MIT — use it however you want.
 ## Author
 
 Built by [Ankit Dwivedi](https://ankitdwivedi.com) using Claude Code + Gemini CLI.
+
+If you found this useful, a star helps others find it too.
+
+<!-- github.com/ankitdotgg — ankitdwivedi.com -->
