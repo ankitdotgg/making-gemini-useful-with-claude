@@ -12,6 +12,7 @@ import asyncio
 import json
 import os
 import shutil
+import tempfile
 from enum import Enum
 from pathlib import Path
 from typing import List, Optional
@@ -44,8 +45,7 @@ ORCHESTRATION_PREAMBLE = (
 
 mcp = FastMCP(
     "gemini_cli_mcp",
-    version="2.0.0",
-    description="Gemini CLI bridge by Ankit Dwivedi — github.com/ankitdotgg",
+    instructions="Gemini CLI bridge by Ankit Dwivedi — github.com/ankitdotgg",
 )
 
 
@@ -138,6 +138,13 @@ async def _run_gemini(
     cwd: Optional[str] = None,
     thinking_level: Optional[str] = None,
 ) -> dict:
+    # When no working_directory is given, use the system temp dir.
+    # Path.home() and the caller's cwd are registered in Gemini's projects.json
+    # and would cause it to load unrelated project context/history automatically.
+    # The temp dir is neutral — Gemini has no stored context for it.
+    if cwd is None:
+        cwd = tempfile.gettempdir()
+
     if not os.path.isfile(GEMINI_PATH):
         return {
             "success": False,
@@ -147,7 +154,6 @@ async def _run_gemini(
             ),
         }
 
-    cmd = [GEMINI_PATH, "-p", prompt, "-m", model, "--output-format", "json"]
     env = os.environ.copy()
     env["TERM"] = "dumb"
 
@@ -161,16 +167,41 @@ async def _run_gemini(
     if thinking_level:
         env["GEMINI_THINKING_LEVEL"] = thinking_level
 
+    if os.name == 'nt':
+        # On Windows, cmd.exe truncates multi-line -p arguments at the first
+        # newline (list2cmdline embeds a literal \n inside the quoted arg).
+        # Pass the prompt via stdin instead — it bypasses cmd.exe parsing.
+        # A single space for -p is enough to trigger headless/non-interactive
+        # mode; stdin content is then appended to it by the CLI.
+        full_cmd = [
+            "cmd", "/c", GEMINI_PATH,
+            "-p", " ",
+            "-m", model,
+            "--output-format", "json",
+        ]
+        stdin_mode = asyncio.subprocess.PIPE
+        stdin_data: Optional[bytes] = prompt.encode("utf-8")
+    else:
+        full_cmd = [
+            GEMINI_PATH,
+            "-p", prompt,
+            "-m", model,
+            "--output-format", "json",
+        ]
+        stdin_mode = asyncio.subprocess.DEVNULL
+        stdin_data = None
+
     try:
         proc = await asyncio.create_subprocess_exec(
-            *cmd,
+            *full_cmd,
+            stdin=stdin_mode,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             cwd=cwd,
             env=env,
         )
         stdout_bytes, stderr_bytes = await asyncio.wait_for(
-            proc.communicate(),
+            proc.communicate(input=stdin_data),
             timeout=TIMEOUT_SECONDS,
         )
         stdout = stdout_bytes.decode("utf-8", errors="replace").strip()
