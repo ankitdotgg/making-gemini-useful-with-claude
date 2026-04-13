@@ -1,5 +1,4 @@
 <!-- Making Gemini Useful with Claude — by Ankit Dwivedi (github.com/ankitdotgg) -->
-<!-- Source: https://github.com/ankitdotgg/making-gemini-useful-with-claude -->
 
 # Making Gemini Useful with Claude
 
@@ -10,8 +9,6 @@
 Use Gemini's 1M token context (free) inside Claude Desktop and Claude Code. Claude orchestrates, Gemini does the heavy lifting.
 
 **15 min setup · $0 recurring · ~200 lines of Python**
-
-## How It Works
 
 ```mermaid
 flowchart TD
@@ -32,8 +29,6 @@ flowchart TD
     C -. "response" .-> U
 ```
 
-## Why It Matters
-
 ```mermaid
 flowchart TD
     subgraph WITHOUT [WITHOUT]
@@ -42,10 +37,7 @@ flowchart TD
         B["Claude processes everything"]
         C["Result"]
         N1>500,000+ Claude tokens burned]
-
-        A --> B
-        B --> C
-        C -.-> N1
+        A --> B --> C -.-> N1
     end
 
     subgraph WITH_BRIDGE [WITH BRIDGE]
@@ -55,21 +47,15 @@ flowchart TD
         F["Returns 200-token summary"]
         G["Claude displays"]
         N2>~250 Claude tokens · 2000x savings]
-
-        D --> E
-        E --> F
-        F --> G
-        G -.-> N2
+        D --> E --> F --> G -.-> N2
     end
 
     style WITHOUT fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#c62828
     style WITH_BRIDGE fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#2e7d32
-
     classDef redNode fill:#ffcdd2,stroke:#b71c1c,color:#000000
     classDef greenNode fill:#c8e6c9,stroke:#1b5e20,color:#000000
     classDef redNote fill:#b71c1c,color:#ffffff,stroke:none
     classDef greenNote fill:#1b5e20,color:#ffffff,stroke:none
-
     class A,B,C redNode
     class D,E,F,G greenNode
     class N1 redNote
@@ -81,22 +67,14 @@ flowchart TD
 ## Quick Start
 
 ```bash
-# 1. Install
-brew install gemini-cli          # or: npm install -g @google/gemini-cli
-
-# 2. Authenticate (one-time)
-gemini                           # browser opens → sign in → Ctrl+C
-
-# 3. Install MCP dependency
+brew install gemini-cli            # or: npm install -g @google/gemini-cli
+gemini                             # sign in with Google → Ctrl+C
 python3 -m pip install mcp
-
-# 4. Download the bridge
-mkdir -p ~/gemini-mcp
-curl -o ~/gemini-mcp/server.py \
+mkdir -p ~/gemini-mcp && curl -o ~/gemini-mcp/server.py \
   https://raw.githubusercontent.com/ankitdotgg/making-gemini-useful-with-claude/main/server.py
 ```
 
-**5. Add to Claude Desktop config** (`~/Library/Application Support/Claude/claude_desktop_config.json`):
+Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
 
 ```json
 "gemini": {
@@ -106,11 +84,9 @@ curl -o ~/gemini-mcp/server.py \
 }
 ```
 
-> Use `which python3` for the full path. Replace `YOUR_USERNAME` with your username.
+Restart Claude Desktop (Cmd+Q → reopen). Test: *"Use Gemini Flash to tell me a fun fact."*
 
-**6. Restart Claude Desktop** (Cmd+Q → reopen) and test:
-
-> "Use Gemini Flash to tell me a fun fact about the moon."
+> Use `which python3` for the absolute path. Replace `YOUR_USERNAME`.
 
 ---
 
@@ -118,129 +94,71 @@ curl -o ~/gemini-mcp/server.py \
 
 | You say | What happens |
 |---|---|
-| "Use Gemini to explain X" | Auto model picks Pro or Flash |
+| "Use Gemini to explain X" | Auto model |
 | "Ask Gemini Pro to review this code" | Deep reasoning |
 | "Use Gemini Flash to summarize this" | Fast |
-| "Use Gemini Flash-Lite for a quick answer" | Fastest |
 
 ### File delegation (the real power)
 
 > "Use Gemini Pro to read ~/my-project and list the 5 most complex files."
 
-Claude sends ~50 tokens. Gemini reads the whole project in its 1M context (free). You get a compact table back. **Claude spent ~250 tokens instead of 500,000.**
-
----
-
-## Models
+Claude sends ~50 tokens. Gemini reads the project in its 1M context (free). **~2000x token savings.**
 
 | Alias | Best for |
 |---|---|
-| `auto` | Let Gemini decide (default) |
+| `auto` | Let Gemini decide |
 | `pro` | Code review, complex analysis |
 | `flash` | Summaries, research |
-| `flash-lite` | Quick facts, bulk tasks |
-
-Aliases auto-resolve to Google's latest. No updates needed when new models ship.
-
-## Rate Limits
-
-| Tier | Requests/day | Models | Cost |
-|---|---|---|---|
-| Free | 1,000 | Flash only | $0 |
-| AI Pro | 1,500 | Pro + Flash | $20/mo |
-
----
-
-## Slash Commands (Claude Code)
-
-Copy to `~/.claude/commands/`:
-
-```bash
-cp commands/*.md ~/.claude/commands/
-```
-
-| Command | What it does |
-|---|---|
-| `/gemini <task>` | General delegation |
-| `/gemini-review <path>` | Deep code review via Pro |
-| `/gemini-research <topic>` | Research + Claude synthesis |
-| `/gemini-summarize <path>` | Summarize file or folder |
-| `/gemini-explain <path>` | Explain codebase to a newcomer |
+| `flash-lite` | Quick facts |
 
 ---
 
 ## FAQ
 
-**Q: Gemini's summary misses context that Opus would catch?**
-Don't ask Gemini to judge. Ask it to extract. Gemini reads 500k → returns 3k of relevant code → Opus reviews those 3k with full depth. Opus on 3k focused tokens beats Opus on 200k unfocused tokens.
+**Gemini misses context that Opus would catch?**
+Don't ask Gemini to judge — ask it to extract. Gemini reads 500k → returns 3k relevant code → Opus reviews those 3k. Opus on focused input beats Opus on unfocused input.
 
-**Q: Can I use Haiku agents?**
-Yes. Haiku spawns → calls `gemini_prompt` → Gemini does the 1M-token read → Haiku receives a 200-token summary. Cheapest possible Claude-side spend.
+**Can I use Haiku agents?**
+Yes. Haiku spawns → calls Gemini → gets a 200-token summary back. Cheapest Claude-side spend possible.
 
-**Q: Does this fix Gemini CLI's slow startup?**
-No. Cold start is ~4-8s (Node boot + OAuth). Doesn't matter — you're using this for 15-30 second tasks where 4s is noise.
+**Slow Gemini CLI startup?**
+~4-8s cold start. Doesn't matter — you're using this for 15-30s tasks where 4s is noise.
 
-**Q: Can this create images?**
-Not yet. Headless mode only returns text. Image models exist but aren't exposed through `-p`. Architecture supports it when Google adds it.
+**Can this create images?**
+Not yet. Headless mode returns text only. Architecture supports it when Google adds image output.
 
-**Q: Is this a Google ToS violation?**
-No. Claude never touches your OAuth. The script calls Google's own CLI as a subprocess on your machine with your credentials. The `-p` flag and `--output-format json` exist for programmatic use. Google ships this via Homebrew. Zero bans reported across 22,000+ GitHub issues.
+**Is this a Google ToS violation?**
+No. Claude never touches OAuth. The script calls Google's own CLI on your machine with your credentials. `-p` flag exists for programmatic use. Zero bans reported across 22k+ GitHub issues.
 
-**Q: Why not just use shorter prompts to save tokens?**
-Do both. Short prompts cut output ~3x. The bridge cuts input ~2000x. They stack. **650x combined reduction.**
-
----
-
-## Troubleshooting
-
-<details>
-<summary><b>"Gemini CLI not found"</b></summary>
-Run <code>which gemini</code>. Update <code>GEMINI_PATH</code> in server.py.
-</details>
-
-<details>
-<summary><b>Claude doesn't show the tool</b></summary>
-Use absolute python3 path in config. Verify JSON is valid. Cmd+Q and reopen.
-</details>
-
-<details>
-<summary><b>"SyntaxError: Invalid regular expression flags"</b></summary>
-Gemini needs Node 20+. server.py already prepends /opt/homebrew/bin to PATH. Check <code>node --version</code>.
-</details>
-
-<details>
-<summary><b>Auth expired</b></summary>
-Run <code>gemini</code>, sign in again, Ctrl+C.
-</details>
-
-<details>
-<summary><b>Timeouts</b></summary>
-Edit server.py, increase <code>TIMEOUT_SECONDS</code>.
-</details>
+**Why not just use shorter prompts?**
+Do both. Short prompts cut output ~3x. Bridge cuts input ~2000x. **650x combined.**
 
 ---
 
-## Repo Structure
+## Docs
 
-```
-├── server.py              ← MCP bridge (~200 lines)
-├── commands/              ← Claude Code slash commands
-├── examples/              ← Config samples + usage patterns
-├── assets/                ← Banner
-├── LICENSE                ← MIT
-└── README.md
-```
+| Topic | Link |
+|---|---|
+| Troubleshooting | [docs/troubleshooting.md](docs/troubleshooting.md) |
+| How it works (technical) | [docs/how-it-works.md](docs/how-it-works.md) |
+| Slash commands (Claude Code) | [docs/slash-commands.md](docs/slash-commands.md) |
+| Usage examples | [examples/usage.md](examples/usage.md) |
+| Contributing | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Security policy | [SECURITY.md](SECURITY.md) |
 
 ---
 
-## License
+## Contributors
 
-MIT — use it however you want.
+| Who | What |
+|---|---|
+| [@ankitdotgg](https://github.com/ankitdotgg) | Author — architecture, bridge, docs |
+| [@Angrycomik](https://github.com/Angrycomik) | Windows compatibility fix ([#1](https://github.com/ankitdotgg/making-gemini-useful-with-claude/pull/1)) |
 
-## Author
+Thank you [@Angrycomik](https://github.com/Angrycomik) for the Windows fix — stdin prompt passing and cwd context isolation. First contributor, first PR, shipped same day.
 
-Built by [Ankit Dwivedi](https://ankitdwivedi.com) using Claude Code + Gemini CLI.
+---
 
-If you found this useful, a star helps others find it too.
+MIT License · Built by [Ankit Dwivedi](https://ankitdwivedi.com)
 
 <!-- github.com/ankitdotgg — ankitdwivedi.com -->
