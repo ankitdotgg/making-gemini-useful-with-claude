@@ -7,9 +7,9 @@
   <img src="assets/banner.svg" alt="Making Gemini Useful with Claude — MCP Bridge" width="100%"/>
 </p>
 
-Use Google's Gemini (1M token context, free) directly from the Claude desktop app or Claude Code CLI. Claude orchestrates, Gemini does the heavy lifting. You save Claude usage.
+Use Gemini's 1M token context (free) inside Claude Desktop and Claude Code. Claude orchestrates, Gemini does the heavy lifting.
 
-**Setup time:** ~15 minutes. **Recurring cost:** $0.
+**15 min setup · $0 recurring · ~200 lines of Python**
 
 ## How It Works
 
@@ -31,8 +31,6 @@ flowchart TD
     M -. "answer" .-> C
     C -. "response" .-> U
 ```
-
----
 
 ## Why It Matters
 
@@ -82,48 +80,23 @@ flowchart TD
 
 ## Quick Start
 
-### 1. Install Gemini CLI
-
 ```bash
-# macOS (Homebrew)
-brew install gemini-cli
+# 1. Install
+brew install gemini-cli          # or: npm install -g @google/gemini-cli
 
-# or npm (any platform)
-npm install -g @google/gemini-cli
-```
+# 2. Authenticate (one-time)
+gemini                           # browser opens → sign in → Ctrl+C
 
-### 2. Authenticate
-
-```bash
-gemini
-# Browser opens → sign in with Google → approve → Ctrl+C to exit
-```
-
-### 3. Install Python dependency
-
-```bash
+# 3. Install MCP dependency
 python3 -m pip install mcp
-```
 
-### 4. Download the bridge
-
-```bash
+# 4. Download the bridge
 mkdir -p ~/gemini-mcp
 curl -o ~/gemini-mcp/server.py \
   https://raw.githubusercontent.com/ankitdotgg/making-gemini-useful-with-claude/main/server.py
 ```
 
-Or clone the whole repo:
-
-```bash
-git clone https://github.com/ankitdotgg/making-gemini-useful-with-claude.git ~/gemini-mcp
-```
-
-### 5. Configure Claude Desktop
-
-Open `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) or `~/.config/Claude/claude_desktop_config.json` (Linux).
-
-Add this to the `mcpServers` section:
+**5. Add to Claude Desktop config** (`~/Library/Application Support/Claude/claude_desktop_config.json`):
 
 ```json
 "gemini": {
@@ -133,145 +106,54 @@ Add this to the `mcpServers` section:
 }
 ```
 
-> **Important:** Replace `YOUR_USERNAME` with your actual username. For reliability, use the full Python path from `which python3` instead of just `python3`.
+> Use `which python3` for the full path. Replace `YOUR_USERNAME` with your username.
 
-### 6. Restart Claude Desktop
+**6. Restart Claude Desktop** (Cmd+Q → reopen) and test:
 
-Cmd+Q → wait 3 seconds → reopen.
-
-### 7. Test it
-
-In a new Claude chat:
-
-> "Use the gemini_prompt tool with model=flash and prompt='Reply with one sentence: a fun fact about the moon.'"
-
-If you see Gemini's response — you're done.
+> "Use Gemini Flash to tell me a fun fact about the moon."
 
 ---
 
 ## Usage
 
-### Say "use Gemini" anywhere in your prompt
-
 | You say | What happens |
 |---|---|
-| "Use Gemini to explain X" | Auto model (Gemini picks Pro or Flash) |
-| "Ask Gemini Pro to review this code" | Deep reasoning model |
-| "Use Gemini Flash to summarize this" | Fast model |
-| "Use Gemini Flash-Lite for a quick answer" | Fastest model |
+| "Use Gemini to explain X" | Auto model picks Pro or Flash |
+| "Ask Gemini Pro to review this code" | Deep reasoning |
+| "Use Gemini Flash to summarize this" | Fast |
+| "Use Gemini Flash-Lite for a quick answer" | Fastest |
 
 ### File delegation (the real power)
 
-> "Use Gemini Pro to read my project at ~/my-project and list the 5 most complex files."
+> "Use Gemini Pro to read ~/my-project and list the 5 most complex files."
 
-Claude sends ~50 tokens. Gemini reads the entire project in its 1M window. You get a compact answer.
-
-```
-# What Claude actually sends (~50 tokens):
-gemini_prompt(
-  prompt="List the 5 most complex files as a table.",
-  working_directory="/path/to/my/project",
-  model="pro"
-)
-
-# Gemini reads the whole project in its own 1M context (free)
-# Returns a 5-row table (~200 tokens)
-# Total Claude spend: ~250 tokens instead of ~500,000
-```
-
-### Multi-model workflows
-
-> "Use Gemini to research Next.js vs Remix, then give me your own opinion."
-
-Gemini does the heavy research (free). Claude synthesizes and adds judgment (cheap).
+Claude sends ~50 tokens. Gemini reads the whole project in its 1M context (free). You get a compact table back. **Claude spent ~250 tokens instead of 500,000.**
 
 ---
 
 ## Models
 
-| Alias | Speed | Best for |
-|---|---|---|
-| `auto` | Varies | Let Gemini decide (default) |
-| `pro` | Slower | Code review, complex analysis, architecture |
-| `flash` | Fast | Summaries, research, explanations |
-| `flash-lite` | Fastest | Quick facts, simple lookups |
+| Alias | Best for |
+|---|---|
+| `auto` | Let Gemini decide (default) |
+| `pro` | Code review, complex analysis |
+| `flash` | Summaries, research |
+| `flash-lite` | Quick facts, bulk tasks |
 
-Aliases auto-resolve to Google's current best models. No updates needed when Google ships new versions.
-
----
+Aliases auto-resolve to Google's latest. No updates needed when new models ship.
 
 ## Rate Limits
 
 | Tier | Requests/day | Models | Cost |
 |---|---|---|---|
-| Free (personal Google account) | 1,000 | Flash only | $0 |
-| Google AI Pro | 1,500 | Pro + Flash | $20/mo |
+| Free | 1,000 | Flash only | $0 |
+| AI Pro | 1,500 | Pro + Flash | $20/mo |
 
 ---
 
-## Troubleshooting
+## Slash Commands (Claude Code)
 
-<details>
-<summary><b>"Gemini CLI not found"</b></summary>
-
-Find the path: `which gemini`. Edit `server.py` and update `GEMINI_PATH`.
-</details>
-
-<details>
-<summary><b>Claude doesn't show the Gemini tool</b></summary>
-
-1. Verify config JSON is valid: `python3 -c "import json; json.load(open('...')); print('OK')"`
-2. Use absolute path for `python3` in the config (not just `python3`)
-3. Cmd+Q and reopen Claude Desktop
-</details>
-
-<details>
-<summary><b>"SyntaxError: Invalid regular expression flags"</b></summary>
-
-Gemini CLI needs Node.js 20+. The server already prepends `/opt/homebrew/bin` to PATH on macOS. If you still get this, check `node --version` and ensure you have Node 20+ installed.
-</details>
-
-<details>
-<summary><b>Auth expired</b></summary>
-
-Run `gemini`, sign in again, Ctrl+C to exit. Headless mode should work again.
-</details>
-
-<details>
-<summary><b>"No module named 'mcp'"</b></summary>
-
-Install mcp for the exact Python in your config:
-```bash
-/full/path/to/python3 -m pip install mcp
-```
-</details>
-
-<details>
-<summary><b>Timeouts on large tasks</b></summary>
-
-Edit `server.py`, change `TIMEOUT_SECONDS = 300` to a higher value (e.g. `600`).
-</details>
-
----
-
-## How It Works (Technical)
-
-The MCP server (`server.py`) is a standard [FastMCP](https://gofastmcp.com) tool server that:
-
-1. Receives JSON-RPC `tools/call` requests from Claude via stdio
-2. Wraps every prompt with an orchestration preamble (terse, structured responses)
-3. Spawns `gemini` as a subprocess with `-p` (headless), `-m` (model), `--output-format json`
-4. Prepends `/opt/homebrew/bin` to subprocess PATH (fixes Node version issues on macOS GUI apps)
-5. Parses Gemini's JSON response, extracts the answer and token stats
-6. Returns the result to Claude via stdout
-
-No external services. No API keys. No cloud dependencies beyond your existing Google account.
-
----
-
-## Claude Code Slash Commands (Optional)
-
-This repo includes 5 ready-to-use commands. Copy the `commands/` folder to your Claude config:
+Copy to `~/.claude/commands/`:
 
 ```bash
 cp commands/*.md ~/.claude/commands/
@@ -279,45 +161,74 @@ cp commands/*.md ~/.claude/commands/
 
 | Command | What it does |
 |---|---|
-| `/gemini <task>` | General delegation — Gemini handles whatever you ask |
-| `/gemini-review <path>` | Deep code review (security, performance, quality) via Gemini Pro |
-| `/gemini-research <topic>` | Gemini researches, then Claude adds its own take |
-| `/gemini-summarize <path>` | Summarize a file or entire folder |
-| `/gemini-explain <path>` | Explain a codebase to a newcomer (onboarding) |
+| `/gemini <task>` | General delegation |
+| `/gemini-review <path>` | Deep code review via Pro |
+| `/gemini-research <topic>` | Research + Claude synthesis |
+| `/gemini-summarize <path>` | Summarize file or folder |
+| `/gemini-explain <path>` | Explain codebase to a newcomer |
 
-See [`examples/usage.md`](examples/usage.md) for real-world usage patterns.
+---
+
+## FAQ
+
+**Q: Gemini's summary misses context that Opus would catch?**
+Don't ask Gemini to judge. Ask it to extract. Gemini reads 500k → returns 3k of relevant code → Opus reviews those 3k with full depth. Opus on 3k focused tokens beats Opus on 200k unfocused tokens.
+
+**Q: Can I use Haiku agents?**
+Yes. Haiku spawns → calls `gemini_prompt` → Gemini does the 1M-token read → Haiku receives a 200-token summary. Cheapest possible Claude-side spend.
+
+**Q: Does this fix Gemini CLI's slow startup?**
+No. Cold start is ~4-8s (Node boot + OAuth). Doesn't matter — you're using this for 15-30 second tasks where 4s is noise.
+
+**Q: Can this create images?**
+Not yet. Headless mode only returns text. Image models exist but aren't exposed through `-p`. Architecture supports it when Google adds it.
+
+**Q: Is this a Google ToS violation?**
+No. Claude never touches your OAuth. The script calls Google's own CLI as a subprocess on your machine with your credentials. The `-p` flag and `--output-format json` exist for programmatic use. Google ships this via Homebrew. Zero bans reported across 22,000+ GitHub issues.
+
+**Q: Why not just use shorter prompts to save tokens?**
+Do both. Short prompts cut output ~3x. The bridge cuts input ~2000x. They stack. **650x combined reduction.**
+
+---
+
+## Troubleshooting
+
+<details>
+<summary><b>"Gemini CLI not found"</b></summary>
+Run <code>which gemini</code>. Update <code>GEMINI_PATH</code> in server.py.
+</details>
+
+<details>
+<summary><b>Claude doesn't show the tool</b></summary>
+Use absolute python3 path in config. Verify JSON is valid. Cmd+Q and reopen.
+</details>
+
+<details>
+<summary><b>"SyntaxError: Invalid regular expression flags"</b></summary>
+Gemini needs Node 20+. server.py already prepends /opt/homebrew/bin to PATH. Check <code>node --version</code>.
+</details>
+
+<details>
+<summary><b>Auth expired</b></summary>
+Run <code>gemini</code>, sign in again, Ctrl+C.
+</details>
+
+<details>
+<summary><b>Timeouts</b></summary>
+Edit server.py, increase <code>TIMEOUT_SECONDS</code>.
+</details>
 
 ---
 
 ## Repo Structure
 
 ```
-making-gemini-useful-with-claude/
-├── server.py              ← The MCP bridge (~200 lines)
-├── commands/              ← Claude Code slash commands (copy to ~/.claude/commands/)
-│   ├── gemini.md          ← /gemini — general delegation
-│   ├── gemini-review.md   ← /gemini-review — deep code review
-│   ├── gemini-research.md ← /gemini-research — research + synthesis
-│   ├── gemini-summarize.md← /gemini-summarize — file/folder summary
-│   └── gemini-explain.md  ← /gemini-explain — codebase onboarding
-├── examples/
-│   ├── claude-desktop-config.json  ← Sample config
-│   └── usage.md                    ← Real-world usage patterns
-├── assets/
-│   └── banner.svg         ← Repo banner
+├── server.py              ← MCP bridge (~200 lines)
+├── commands/              ← Claude Code slash commands
+├── examples/              ← Config samples + usage patterns
+├── assets/                ← Banner
 ├── LICENSE                ← MIT
-└── README.md              ← This file
-```
-
----
-
-## Uninstall
-
-```bash
-rm -rf ~/gemini-mcp
-brew uninstall gemini-cli  # or: npm uninstall -g @google/gemini-cli
-# Edit claude_desktop_config.json, remove the "gemini" entry
-# Cmd+Q and reopen Claude Desktop
+└── README.md
 ```
 
 ---
