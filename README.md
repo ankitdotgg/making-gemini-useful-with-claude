@@ -6,6 +6,11 @@
   <img src="assets/banner.svg" alt="Making Gemini Useful with Claude — MCP Bridge" width="100%"/>
 </p>
 
+> [!WARNING]
+> **This workaround no longer works. Do not use it.**
+> Google now suspends accounts for headless or third-party use of a personal Gemini / Antigravity sign-in (`gemini -p`, `agy -p`, proxies, bridges like `server.py`). Google allows one appeal.
+> Use the supported route instead: **[Antigravity over ACP](docs/antigravity-acp.md)**, the official Agent Client Protocol server built into the Antigravity CLI.
+
 Use Gemini's 1M token context (free) inside Claude Desktop and Claude Code. Claude orchestrates, Gemini does the heavy lifting.
 
 **15 min setup · $0 recurring · ~200 lines of Python**
@@ -128,7 +133,7 @@ Yes. Haiku spawns → calls Gemini → gets a 200-token summary back. Cheapest C
 Not yet. Headless mode returns text only. Architecture supports it when Google adds image output.
 
 **Is this a Google ToS violation?**
-No. Claude never touches OAuth. The script calls Google's own CLI on your machine with your credentials. `-p` flag exists for programmatic use. Zero bans reported across 22k+ GitHub issues.
+Treat it as one. When this repo was written, `-p` was treated as fine for programmatic use. That changed: headless and third-party use of a personal sign-in has led to account suspensions. Use [Antigravity over ACP](docs/antigravity-acp.md) instead.
 
 **Why not just use shorter prompts?**
 Do both. Short prompts cut output ~3x. Bridge cuts input ~2000x. **650x combined.**
@@ -139,6 +144,7 @@ Do both. Short prompts cut output ~3x. Bridge cuts input ~2000x. **650x combined
 
 | Topic | Link |
 |---|---|
+| Antigravity over ACP (current route) | [docs/antigravity-acp.md](docs/antigravity-acp.md) |
 | Troubleshooting | [docs/troubleshooting.md](docs/troubleshooting.md) |
 | How it works (technical) | [docs/how-it-works.md](docs/how-it-works.md) |
 | Slash commands (Claude Code) | [docs/slash-commands.md](docs/slash-commands.md) |
