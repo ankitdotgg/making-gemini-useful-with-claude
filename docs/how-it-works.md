@@ -1,3 +1,5 @@
+> Retired: this describes the old MCP bridge. Use the current route instead: [antigravity-acp.md](antigravity-acp.md).
+
 # How It Works (Technical)
 
 The MCP server (`server.py`) is a [FastMCP](https://gofastmcp.com) tool server (~200 lines of Python) that:
@@ -18,14 +20,14 @@ No external services. No API keys. No cloud dependencies beyond your existing Go
 ```
 ├── server.py              ← MCP bridge (~200 lines)
 ├── commands/              ← Claude Code slash commands
-│   ├── gemini.md          ← /gemini — general delegation
-│   ├── gemini-review.md   ← /gemini-review — deep code review
-│   ├── gemini-research.md ← /gemini-research — research + synthesis
-│   ├── gemini-summarize.md← /gemini-summarize — file/folder summary
-│   └── gemini-explain.md  ← /gemini-explain — codebase onboarding
+│   ├── gemini.md          ← /gemini - general delegation
+│   ├── gemini-review.md   ← /gemini-review - deep code review
+│   ├── gemini-research.md ← /gemini-research - research + synthesis
+│   ├── gemini-summarize.md← /gemini-summarize - file/folder summary
+│   └── gemini-explain.md  ← /gemini-explain - codebase onboarding
 ├── examples/
 │   ├── claude-desktop-config.json
-│   └── usage.md           ← Real-world usage patterns
+│   └── usage.md           ← Usage patterns
 ├── docs/
 │   ├── how-it-works.md    ← This file
 │   └── troubleshooting.md
