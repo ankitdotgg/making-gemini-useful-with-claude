@@ -1,7 +1,9 @@
 <!-- github.com/ankitdotgg/making-gemini-useful-with-claude -->
+> Retired: this describes the old MCP bridge. Use the current route instead: [../docs/antigravity-acp.md](../docs/antigravity-acp.md).
+
 # Usage Examples
 
-Real-world examples showing how to use the Gemini bridge effectively.
+Examples showing how to use the Gemini bridge effectively.
 
 ---
 

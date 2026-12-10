@@ -33,7 +33,17 @@ The main trade-off: Claude can no longer call Gemini as a tool in the middle of 
 
 ## Setup (about 10 minutes)
 
-1. Install the Antigravity CLI from Google's Antigravity download page. Check it works:
+1. Install the Antigravity CLI with Google's installer, from [antigravity.google/docs/getting-started](https://antigravity.google/docs/getting-started):
+
+   ```bash
+   # macOS and Linux
+   curl -fsSL https://antigravity.google/cli/install.sh | bash
+
+   # Windows PowerShell
+   irm https://antigravity.google/cli/install.ps1 | iex
+   ```
+
+   The binary lands in `~/.local/bin/agy` on macOS and Linux, and in `C:\Users\<username>\AppData\Local\agy\bin` on Windows. Check it works:
 
    ```bash
    agy --version
@@ -70,6 +80,7 @@ Add this to Zed's `settings.json`:
 {
   "agent_servers": {
     "Antigravity": {
+      "type": "custom",
       "command": "agy",
       "args": ["acp"]
     }
@@ -77,7 +88,7 @@ Add this to Zed's `settings.json`:
 }
 ```
 
-Open the Agent panel and start a new thread with **Antigravity**.
+Open the Agent panel and start a new thread with **Antigravity**. Zed can also write this entry for you: Agent Settings, External Agents, Add Agent, Add Custom Agent. See [Zed's external agents docs](https://zed.dev/docs/ai/external-agents).
 
 ### Option C: any other ACP client
 

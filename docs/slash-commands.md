@@ -1,3 +1,5 @@
+> Retired: this describes the old MCP bridge. Use the current route instead: [antigravity-acp.md](antigravity-acp.md).
+
 # Slash Commands (Claude Code)
 
 Copy all commands to your Claude Code config:
@@ -10,7 +12,7 @@ cp commands/*.md ~/.claude/commands/
 
 | Command | What it does |
 |---|---|
-| `/gemini <task>` | General delegation — Gemini handles whatever you ask |
+| `/gemini <task>` | General delegation - Gemini handles whatever you ask |
 | `/gemini-review <path>` | Deep code review (security, performance, quality) via Gemini Pro |
 | `/gemini-research <topic>` | Gemini researches, then Claude adds its own take |
 | `/gemini-summarize <path>` | Summarize a file or entire folder |

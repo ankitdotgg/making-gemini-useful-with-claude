@@ -1,3 +1,5 @@
+> Retired: this describes the old MCP bridge. Use the current route instead: [antigravity-acp.md](antigravity-acp.md).
+
 # Troubleshooting
 
 ## "Gemini CLI not found"
