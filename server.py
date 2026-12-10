@@ -3,6 +3,9 @@ Gemini CLI MCP Server
 Bridges Claude (Desktop or Code) to Gemini CLI via the Model Context Protocol.
 Uses Google account OAuth — no API key needed.
 
+DEPRECATED: headless use of a personal Gemini sign-in now risks account
+suspension. Use Antigravity over ACP instead: docs/antigravity-acp.md
+
 Author: Ankit Dwivedi (https://ankitdwivedi.com)
 Source: https://github.com/ankitdotgg/making-gemini-useful-with-claude
 License: MIT — attribution required
